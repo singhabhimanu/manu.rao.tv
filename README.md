@@ -1,4 +1,4 @@
-# Streamly IPTV
+# MANU.RAO.TV
 
 A clean, responsive live-TV discovery interface built with React, Vite and HLS.js.
 
