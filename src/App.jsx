@@ -54,7 +54,14 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [activeTab, setActiveTab] = useState('For you');
   const [activeChannel, setActiveChannel] = useState(null);
-  const [favorites, setFavorites] = useState(() => {\n    try {\n      const saved = JSON.parse(localStorage.getItem('streamly-favorites') || '[]');\n      return Array.isArray(saved) ? saved : [];\n    } catch {\n      return [];\n    }\n  });
+  const [favorites, setFavorites] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('streamly-favorites') || '[]');
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
   const [showFavorites, setShowFavorites] = useState(false);
   const [country, setCountry] = useState('All countries');
 
@@ -68,7 +75,9 @@ export default function App() {
     return () => controller.abort();
   }, []);
 
-  useEffect(() => {\n    try { localStorage.setItem('streamly-favorites', JSON.stringify(favorites)); } catch { /* storage may be unavailable */ }\n  }, [favorites]);
+  useEffect(() => {
+    try { localStorage.setItem('streamly-favorites', JSON.stringify(favorites)); } catch { /* storage may be unavailable */ }
+  }, [favorites]);
   const countries = useMemo(() => ['All countries', ...new Set(channels.map(c=>c.country).filter(Boolean).sort())], [channels]);
   const filtered = useMemo(() => {
     let list = channels;
