@@ -3,7 +3,7 @@ import Hls from 'hls.js';
 import { Search, Play, Heart, Tv, Radio, Compass, Clock3, Globe2, X, Volume2, Maximize, ChevronRight, LoaderCircle, AlertCircle } from 'lucide-react';
 import { PLAYLIST_URL, parseM3U, categoryOf } from './lib/playlist';
 
-const tabs = ['For you', 'Live TV', 'Movies', 'Sports', 'News', 'Music'];
+const tabs = ['Home', 'TV Shows', 'Movies', 'Sports', 'News', 'Music'];
 const demo = [
   { name: 'World News', group: 'News', country: 'US', logo: '', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', key: 'demo-news' },
   { name: 'Nature Live', group: 'Entertainment', country: 'GB', logo: '', url: 'https://test-streams.mux.dev/test_001/stream.m3u8', key: 'demo-nature' }
@@ -83,14 +83,14 @@ export default function App() {
     let list = channels;
     if (showFavorites) list = list.filter(c=>favorites.includes(c.key));
     if (country !== 'All countries') list = list.filter(c=>c.country === country);
-    if (activeTab !== 'For you' && activeTab !== 'Live TV') list = list.filter(c=>categoryOf(c) === activeTab);
+    if (activeTab !== 'Home') { const category = activeTab === 'TV Shows' ? 'Entertainment' : activeTab; list = list.filter(c=>categoryOf(c) === category); }
     if (query.trim()) list = list.filter(c => (c.name + ' ' + c.group + ' ' + c.country + ' ' + c.language).toLowerCase().includes(query.toLowerCase()));
     return list;
   }, [channels, showFavorites, favorites, country, activeTab, query]);
   const toggleFavorite = key => setFavorites(prev => prev.includes(key) ? prev.filter(x=>x!==key) : [...prev,key]);
   const featured = channels.find(c => /news|world|bbc|cnn/i.test(c.name)) || channels[0] || demo[0];
   const displayList = filtered.slice(0, 120);
-  const shelves = showFavorites || query.trim() || activeTab !== 'For you'
+  const shelves = showFavorites || query.trim() || activeTab !== 'Home'
     ? [{ title: showFavorites ? 'My list' : query.trim() ? 'Search results' : activeTab, items: displayList }]
     : [
         { title: 'Popular on MANU.RAO.TV', items: channels.slice(0, 24) },
@@ -101,7 +101,7 @@ export default function App() {
       ].filter(shelf => shelf.items.length);
 
   return <div className="app-shell">
-    <header className="topbar"><a className="brand" href="#"><span className="brand-icon"><Radio size={20}/></span>MANU.RAO.TV</a>
+    <header className="topbar"><a className="brand" href="#" aria-label="MANU.RAO.TV home"><span className="brand-icon brand-n">N</span><span className="brand-wordmark">MANU.RAO.TV</span></a>
       <nav className="main-nav">{tabs.map(tab=><button key={tab} className={activeTab===tab?'selected':''} onClick={()=>{setActiveTab(tab);setShowFavorites(false);}}>{tab}</button>)}</nav>
       <div className="top-actions"><label className="search-box"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search channels..."/>{query && <button onClick={()=>setQuery('')}><X size={14}/></button>}</label>
         <button className={'profile-btn ' + (showFavorites?'profile-active':'')} title="My list" onClick={()=>setShowFavorites(v=>!v)}><Heart size={18}/></button></div>
@@ -113,14 +113,14 @@ export default function App() {
         <div className="hero-copy"><div className="eyebrow"><span className="live-dot"/> YOUR WORLD. LIVE.</div>
           <h1>Stories worth<br/><em>staying up for.</em></h1>
           <p>Discover live television from around the world. One place, endless perspectives.</p>
-          <div className="hero-actions"><button className="primary-btn" onClick={()=>setActiveChannel(featured)}><Play size={17} fill="currentColor"/> Start watching</button><span className="hero-note"><Globe2 size={15}/> {channels.length.toLocaleString()}+ channels to explore</span></div>
+          <div className="hero-actions"><button className="primary-btn" onClick={()=>setActiveChannel(featured)}><Play size={17} fill="currentColor"/> Play</button><button className="hero-list-btn" onClick={()=>toggleFavorite(featured.key)}><span>＋</span> My List</button></div>
         </div>
-        <div className="hero-feature"><div className="feature-frame"><div className="feature-rings"/><div className="feature-center"><Radio size={36}/><span>STREAM<br/>SOMETHING<br/><b>REAL.</b></span></div><div className="feature-label"><i/> ON AIR <span>·</span> EVERYWHERE</div></div></div>
+        <div className="hero-feature"><div className="feature-frame"><div className="feature-rings"/><div className="feature-center">{featured.logo ? <img className="feature-logo" src={featured.logo} alt=""/> : <Radio size={42}/>}<span className="feature-title">{featured.name || 'LIVE TV'}</span><small>{featured.group || 'FEATURED CHANNEL'}</small></div><div className="feature-label"><i/> NOW STREAMING <span>·</span> LIVE</div></div></div>
         <div className="hero-bottom"><span>01 / DISCOVER</span><span>LIVE TV, REIMAGINED</span></div>
       </section>
 
       <section className="content-section">
-        <div className="section-heading"><div><div className="eyebrow muted-eyebrow">{showFavorites?'YOUR COLLECTION':'EXPLORE THE WORLD'}</div><h2>{showFavorites?'My List':query?'Search results':activeTab === 'For you'?'Made for the moment':activeTab}</h2><p>{showFavorites?'Your saved channels, all in one place.':'Find something interesting. Stay a little longer.'}</p></div>
+        <div className="section-heading"><div><div className="eyebrow muted-eyebrow">{showFavorites?'YOUR COLLECTION':'EXPLORE THE WORLD'}</div><h2>{showFavorites?'My List':query?'Search results':activeTab === 'Home'?'Trending Now':activeTab}</h2><p>{showFavorites?'Your saved channels, all in one place.':'Find something interesting. Stay a little longer.'}</p></div>
           <div className="filters"><select value={country} onChange={e=>setCountry(e.target.value)} aria-label="Filter by country">{countries.map(c=><option key={c}>{c}</option>)}</select><span>{filtered.length.toLocaleString()} channels</span></div>
         </div>
         {loading ? <div className="loading-state"><LoaderCircle className="spin"/><span>Finding your channels...</span></div> :
@@ -129,10 +129,10 @@ export default function App() {
             <div className="shelf-title"><h3>{shelf.title}</h3><span>Explore all <ChevronRight size={15}/></span></div>
             <div className="channel-grid">{shelf.items.map((channel,i)=><ChannelCard key={channel.key} channel={channel} index={i} onPlay={setActiveChannel} favorite={favorites.includes(channel.key)} onFavorite={toggleFavorite}/>)}</div>
           </div>) :
-          <div className="empty-state"><Compass/><h3>Nothing on this frequency.</h3><p>Try another search or explore a different category.</p><button className="secondary-btn" onClick={()=>{setQuery('');setCountry('All countries');setShowFavorites(false);setActiveTab('For you');}}>Clear filters</button></div>}
+          <div className="empty-state"><Compass/><h3>Nothing on this frequency.</h3><p>Try another search or explore a different category.</p><button className="secondary-btn" onClick={()=>{setQuery('');setCountry('All countries');setShowFavorites(false);setActiveTab('Home');}}>Clear filters</button></div>}
       </section>
     </main>
-    <footer><a className="brand footer-brand" href="#"><span className="brand-icon"><Radio size={18}/></span>MANU.RAO.TV</a><span>Made for the curious. Streaming links provided by public playlists.</span><span>© {new Date().getFullYear()} STREAMLY</span></footer>
+    <footer><a className="brand footer-brand" href="#"><span className="brand-icon"><Radio size={18}/></span>MANU.RAO.TV</a><span>Stories worth staying up for. Streaming links provided by public playlists.</span><span>© {new Date().getFullYear()} MANU.RAO.TV</span></footer>
     <Player channel={activeChannel} onClose={()=>setActiveChannel(null)}/>
   </div>;
 }
