@@ -3,7 +3,7 @@ import Hls from 'hls.js';
 import { Search, Play, Heart, Tv, Radio, Compass, Clock3, Globe2, X, Volume2, Maximize, ChevronRight, LoaderCircle, AlertCircle } from 'lucide-react';
 import { PLAYLIST_URL, parseM3U, categoryOf } from './lib/playlist';
 
-const tabs = ['Home', 'TV Shows', 'Movies', 'Sports', 'News', 'Music'];
+const tabs = ['Home', 'TV Shows', 'Movies', 'Sports', 'News', 'Music', 'YouTube'];
 const demo = [
   { name: 'World News', group: 'News', country: 'US', logo: '', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', key: 'demo-news' },
   { name: 'Nature Live', group: 'Entertainment', country: 'GB', logo: '', url: 'https://test-streams.mux.dev/test_001/stream.m3u8', key: 'demo-nature' }
@@ -64,6 +64,8 @@ export default function App() {
   });
   const [showFavorites, setShowFavorites] = useState(false);
   const [country, setCountry] = useState('All countries');
+  const [youtubeQuery, setYoutubeQuery] = useState('');
+  const [youtubeVideo, setYoutubeVideo] = useState('');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -83,14 +85,14 @@ export default function App() {
     let list = channels;
     if (showFavorites) list = list.filter(c=>favorites.includes(c.key));
     if (country !== 'All countries') list = list.filter(c=>c.country === country);
-    if (activeTab !== 'Home') { const category = activeTab === 'TV Shows' ? 'Entertainment' : activeTab; list = list.filter(c=>categoryOf(c) === category); }
+    if (activeTab !== 'Home' && activeTab !== 'YouTube') { const category = activeTab === 'TV Shows' ? 'Entertainment' : activeTab; list = list.filter(c=>categoryOf(c) === category); }
     if (query.trim()) list = list.filter(c => (c.name + ' ' + c.group + ' ' + c.country + ' ' + c.language).toLowerCase().includes(query.toLowerCase()));
     return list;
   }, [channels, showFavorites, favorites, country, activeTab, query]);
   const toggleFavorite = key => setFavorites(prev => prev.includes(key) ? prev.filter(x=>x!==key) : [...prev,key]);
   const featured = channels.find(c => /news|world|bbc|cnn/i.test(c.name)) || channels[0] || demo[0];
   const displayList = filtered.slice(0, 120);
-  const shelves = showFavorites || query.trim() || activeTab !== 'Home'
+  const shelves = showFavorites || query.trim() || (activeTab !== 'Home' && activeTab !== 'YouTube')
     ? [{ title: showFavorites ? 'My list' : query.trim() ? 'Search results' : activeTab, items: displayList }]
     : [
         { title: 'Popular on MANU.RAO.TV', items: channels.slice(0, 24) },
@@ -108,6 +110,7 @@ export default function App() {
     </header>
 
     <main>
+      {activeTab === 'YouTube' ? <section className="youtube-hub"><div className="youtube-heading"><span className="youtube-playmark">▶</span><div><div className="youtube-kicker">VIDEO DISCOVERY</div><h1>YouTube</h1><p>Search videos and watch them on YouTube.</p></div></div><form className="youtube-search" onSubmit={e=>{e.preventDefault();if(youtubeQuery.trim())window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(youtubeQuery.trim()),'_blank','noopener,noreferrer');}}><input value={youtubeQuery} onChange={e=>setYoutubeQuery(e.target.value)} placeholder="Search YouTube videos..." aria-label="Search YouTube videos"/><button type="submit"><Search size={18}/> Search</button></form><div className="youtube-feature-grid"><a className="youtube-feature-card" href="https://www.youtube.com/feed/trending" target="_blank" rel="noreferrer"><span className="youtube-card-icon">▶</span><b>Trending</b><small>Explore what's popular</small></a><a className="youtube-feature-card" href="https://www.youtube.com/feed/subscriptions" target="_blank" rel="noreferrer"><span className="youtube-card-icon">◎</span><b>Subscriptions</b><small>See your subscribed channels</small></a><a className="youtube-feature-card" href="https://www.youtube.com/shorts" target="_blank" rel="noreferrer"><span className="youtube-card-icon">▣</span><b>YouTube Shorts</b><small>Quick videos and highlights</small></a></div><p className="youtube-footnote">YouTube search and videos open on YouTube. Sign in there to access your personal subscriptions.</p></section> : <>
       <section className="hero">
         <div className="hero-art"><div className="hero-orb orb-one"/><div className="hero-orb orb-two"/><div className="hero-grid"/></div>
         <div className="hero-copy"><div className="eyebrow hero-series"><span className="series-n">N</span> SERIES</div>
@@ -131,6 +134,7 @@ export default function App() {
           </div>) :
           <div className="empty-state"><Compass/><h3>Nothing on this frequency.</h3><p>Try another search or explore a different category.</p><button className="secondary-btn" onClick={()=>{setQuery('');setCountry('All countries');setShowFavorites(false);setActiveTab('Home');}}>Clear filters</button></div>}
       </section>
+      </>}
     </main>
     <footer><a className="brand footer-brand" href="#"><span className="brand-icon"><Radio size={18}/></span>MANU.RAO.TV</a><span>Stories worth staying up for. Streaming links provided by public playlists.</span><span>© {new Date().getFullYear()} MANU.RAO.TV</span></footer>
     <Player channel={activeChannel} onClose={()=>setActiveChannel(null)}/>
