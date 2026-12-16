@@ -1,0 +1,118 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import Hls from 'hls.js';
+import { Search, Play, Heart, Tv, Radio, Compass, Clock3, Globe2, X, Volume2, Maximize, ChevronRight, LoaderCircle, AlertCircle } from 'lucide-react';
+import { PLAYLIST_URL, parseM3U, categoryOf } from './lib/playlist';
+
+const tabs = ['For you', 'Live TV', 'Movies', 'Sports', 'News', 'Music'];
+const demo = [
+  { name: 'World News', group: 'News', country: 'US', logo: '', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', key: 'demo-news' },
+  { name: 'Nature Live', group: 'Entertainment', country: 'GB', logo: '', url: 'https://test-streams.mux.dev/test_001/stream.m3u8', key: 'demo-nature' }
+];
+
+function Player({ channel, onClose }) {
+  const videoRef = useRef(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !channel) return;
+    let hls;
+    setError('');
+    if (Hls.isSupported()) {
+      hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+      hls.loadSource(channel.url);
+      hls.attachMedia(video);
+      hls.on(Hls.Events.ERROR, (_, data) => { if (data.fatal) setError('This stream is currently unavailable. Try another channel.'); });
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) video.src = channel.url;
+    else setError('Your browser does not support HLS playback.');
+    return () => hls?.destroy();
+  }, [channel]);
+  if (!channel) return null;
+  return <div className="player-backdrop" onClick={onClose}><div className="player-modal" onClick={e => e.stopPropagation()}>
+    <div className="player-top"><div><span className="live-dot"/> LIVE NOW <b>{channel.name}</b></div><button className="icon-btn" onClick={onClose}><X/></button></div>
+    <div className="video-wrap"><video ref={videoRef} controls autoPlay playsInline/><div className="player-error">{error && <><AlertCircle/><span>{error}</span></>}</div></div>
+    <div className="player-bottom"><span>{channel.group || 'Live TV'} · {channel.country || 'International'}</span><button className="text-button" onClick={() => videoRef.current?.requestFullscreen()}><Maximize size={16}/> Full screen</button></div>
+  </div></div>;
+}
+
+function ChannelCard({ channel, onPlay, favorite, onFavorite, index }) {
+  const initials = channel.name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+  return <article className="channel-card" style={{'--delay': index * 25 + 'ms'}}>
+    <button className="poster" onClick={() => onPlay(channel)} aria-label={'Watch ' + channel.name}>
+      {channel.logo ? <img src={channel.logo} alt="" loading="lazy" onError={e=>e.currentTarget.style.display='none'}/> : <div className="poster-mark">{initials || <Tv/>}</div>}
+      <span className="poster-play"><Play fill="currentColor" size={18}/></span><span className="live-pill"><i/> LIVE</span>
+    </button>
+    <div className="card-meta"><div className="card-title"><strong title={channel.name}>{channel.name}</strong><small>{channel.group || 'Live TV'}</small></div>
+      <button className={'favorite ' + (favorite ? 'active' : '')} onClick={() => onFavorite(channel.key)} aria-label="Toggle favorite"><Heart size={17} fill={favorite ? 'currentColor' : 'none'}/></button>
+    </div>
+  </article>;
+}
+
+export default function App() {
+  const [channels, setChannels] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [query, setQuery] = useState('');
+  const [activeTab, setActiveTab] = useState('For you');
+  const [activeChannel, setActiveChannel] = useState(null);
+  const [favorites, setFavorites] = useState(() => JSON.parse(localStorage.getItem('streamly-favorites') || '[]'));
+  const [showFavorites, setShowFavorites] = useState(false);
+  const [country, setCountry] = useState('All countries');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(PLAYLIST_URL, { signal: controller.signal })
+      .then(r => { if (!r.ok) throw new Error('Playlist could not be loaded'); return r.text(); })
+      .then(text => { const parsed = parseM3U(text); setChannels(parsed); if (!parsed.length) setLoadError('The playlist loaded but contained no channels.'); })
+      .catch(err => { if (err.name !== 'AbortError') setLoadError('We could not load the public playlist. Check your connection or try again.'); })
+      .finally(() => setLoading(false));
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => localStorage.setItem('streamly-favorites', JSON.stringify(favorites)), [favorites]);
+  const countries = useMemo(() => ['All countries', ...new Set(channels.map(c=>c.country).filter(Boolean).sort())], [channels]);
+  const filtered = useMemo(() => {
+    let list = channels;
+    if (showFavorites) list = list.filter(c=>favorites.includes(c.key));
+    if (country !== 'All countries') list = list.filter(c=>c.country === country);
+    if (activeTab !== 'For you' && activeTab !== 'Live TV') list = list.filter(c=>categoryOf(c) === activeTab);
+    if (query.trim()) list = list.filter(c => (c.name + ' ' + c.group + ' ' + c.country + ' ' + c.language).toLowerCase().includes(query.toLowerCase()));
+    return list;
+  }, [channels, showFavorites, favorites, country, activeTab, query]);
+  const toggleFavorite = key => setFavorites(prev => prev.includes(key) ? prev.filter(x=>x!==key) : [...prev,key]);
+  const featured = channels.find(c => /news|world|bbc|cnn/i.test(c.name)) || channels[0] || demo[0];
+  const displayList = filtered.slice(0, 120);
+
+  return <div className="app-shell">
+    <header className="topbar"><a className="brand" href="#"><span className="brand-icon"><Radio size={20}/></span>streamly<span className="brand-period">.</span></a>
+      <nav className="main-nav">{tabs.map(tab=><button key={tab} className={activeTab===tab?'selected':''} onClick={()=>{setActiveTab(tab);setShowFavorites(false);}}>{tab}</button>)}</nav>
+      <div className="top-actions"><label className="search-box"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search channels..."/>{query && <button onClick={()=>setQuery('')}><X size={14}/></button>}</label>
+        <button className={'profile-btn ' + (showFavorites?'profile-active':'')} title="My list" onClick={()=>setShowFavorites(v=>!v)}><Heart size={18}/></button></div>
+    </header>
+
+    <main>
+      <section className="hero">
+        <div className="hero-art"><div className="hero-orb orb-one"/><div className="hero-orb orb-two"/><div className="hero-grid"/></div>
+        <div className="hero-copy"><div className="eyebrow"><span className="live-dot"/> YOUR WORLD. LIVE.</div>
+          <h1>Stories worth<br/><em>staying up for.</em></h1>
+          <p>Discover live television from around the world. One place, endless perspectives.</p>
+          <div className="hero-actions"><button className="primary-btn" onClick={()=>setActiveChannel(featured)}><Play size={17} fill="currentColor"/> Start watching</button><span className="hero-note"><Globe2 size={15}/> {channels.length.toLocaleString()}+ channels to explore</span></div>
+        </div>
+        <div className="hero-feature"><div className="feature-frame"><div className="feature-rings"/><div className="feature-center"><Radio size={36}/><span>STREAM<br/>SOMETHING<br/><b>REAL.</b></span></div><div className="feature-label"><i/> ON AIR <span>·</span> EVERYWHERE</div></div></div>
+        <div className="hero-bottom"><span>01 / DISCOVER</span><span>LIVE TV, REIMAGINED</span></div>
+      </section>
+
+      <section className="content-section">
+        <div className="section-heading"><div><div className="eyebrow muted-eyebrow">{showFavorites?'YOUR COLLECTION':'EXPLORE THE WORLD'}</div><h2>{showFavorites?'My List':query?'Search results':activeTab === 'For you'?'Made for the moment':activeTab}</h2><p>{showFavorites?'Your saved channels, all in one place.':'Find something interesting. Stay a little longer.'}</p></div>
+          <div className="filters"><select value={country} onChange={e=>setCountry(e.target.value)} aria-label="Filter by country">{countries.map(c=><option key={c}>{c}</option>)}</select><span>{filtered.length.toLocaleString()} channels</span></div>
+        </div>
+        {loading ? <div className="loading-state"><LoaderCircle className="spin"/><span>Finding your channels...</span></div> :
+          loadError && channels.length===0 ? <div className="empty-state"><AlertCircle/><h3>We hit a little pause.</h3><p>{loadError}</p><button className="secondary-btn" onClick={()=>location.reload()}>Try again</button></div> :
+          displayList.length ? <div className="channel-grid">{displayList.map((channel,i)=><ChannelCard key={channel.key} channel={channel} index={i} onPlay={setActiveChannel} favorite={favorites.includes(channel.key)} onFavorite={toggleFavorite}/>)}</div> :
+          <div className="empty-state"><Compass/><h3>Nothing on this frequency.</h3><p>Try another search or explore a different category.</p><button className="secondary-btn" onClick={()=>{setQuery('');setCountry('All countries');setShowFavorites(false);setActiveTab('For you');}}>Clear filters</button></div>}
+        {filtered.length>displayList.length && <p className="results-note">Showing 120 of {filtered.length.toLocaleString()} channels. Use search to narrow it down.</p>}
+      </section>
+    </main>
+    <footer><a className="brand footer-brand" href="#"><span className="brand-icon"><Radio size={18}/></span>streamly<span className="brand-period">.</span></a><span>Made for the curious. Streaming links provided by public playlists.</span><span>© {new Date().getFullYear()} STREAMLY</span></footer>
+    <Player channel={activeChannel} onClose={()=>setActiveChannel(null)}/>
+  </div>;
+}
