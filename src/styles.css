@@ -153,3 +153,16 @@ footer .brand-icon{background:#e50914;color:#fff}
 .youtube-feature-card small{color:#aaa;font-size:12px}
 .youtube-footnote{margin-top:30px;color:#777;font-size:11px}
 @media(max-width:650px){.youtube-hub{padding:48px 5% 70px}.youtube-heading{gap:15px}.youtube-playmark{width:58px;height:45px;border-radius:11px}.youtube-feature-grid{grid-template-columns:1fr}.youtube-feature-card{min-height:120px}.youtube-search button{padding:0 14px}.youtube-search button svg{display:none}}
+
+
+/* Star Sports and JioCinema service tabs */
+.service-hub{min-height:calc(100vh - 150px);padding:76px 6% 90px;background:radial-gradient(ellipse at 82% 10%,rgba(229,9,20,.17),transparent 35%),#080910}
+.service-kicker{font-size:10px;font-weight:700;letter-spacing:3px;color:#e50914;margin-bottom:13px}
+.service-hub h1{font:800 clamp(40px,6vw,66px)/1.05 Manrope,sans-serif;letter-spacing:-2.5px;margin:0 0 14px}
+.service-hub>p{max-width:700px;color:#b7b7bd;font-size:15px;line-height:1.8;margin:0 0 26px}
+.service-cta{display:inline-flex;align-items:center;justify-content:center;padding:14px 21px;border-radius:5px;background:#e50914;color:#fff;text-decoration:none;font-weight:700;font-size:13px;transition:transform .2s,background .2s}
+.service-cta:hover{background:#c80712;transform:translateY(-2px)}
+.service-channel-title{font:700 21px Manrope,sans-serif;margin:42px 0 14px}
+.service-channel-grid{margin-top:0}
+.service-note{margin-top:22px;max-width:650px;padding:18px 20px;border:1px solid #ffffff16;border-radius:7px;background:#ffffff08;color:#aaa;font-size:12px;line-height:1.8}
+@media(max-width:700px){.service-hub{padding:52px 5% 65px}.service-hub>p{font-size:13px}.service-channel-title{font-size:18px;margin-top:32px}}
