@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Hls from 'hls.js';
 import { Search, Play, Heart, Tv, Radio, Compass, Clock3, Globe2, X, Volume2, Maximize, ChevronRight, LoaderCircle, AlertCircle } from 'lucide-react';
 import { PLAYLIST_URL, parseM3U, categoryOf } from './lib/playlist';
@@ -54,7 +54,7 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [activeTab, setActiveTab] = useState('For you');
   const [activeChannel, setActiveChannel] = useState(null);
-  const [favorites, setFavorites] = useState(() => JSON.parse(localStorage.getItem('streamly-favorites') || '[]'));
+  const [favorites, setFavorites] = useState(() => {\n    try {\n      const saved = JSON.parse(localStorage.getItem('streamly-favorites') || '[]');\n      return Array.isArray(saved) ? saved : [];\n    } catch {\n      return [];\n    }\n  });
   const [showFavorites, setShowFavorites] = useState(false);
   const [country, setCountry] = useState('All countries');
 
@@ -68,7 +68,7 @@ export default function App() {
     return () => controller.abort();
   }, []);
 
-  useEffect(() => localStorage.setItem('streamly-favorites', JSON.stringify(favorites)), [favorites]);
+  useEffect(() => {\n    try { localStorage.setItem('streamly-favorites', JSON.stringify(favorites)); } catch { /* storage may be unavailable */ }\n  }, [favorites]);
   const countries = useMemo(() => ['All countries', ...new Set(channels.map(c=>c.country).filter(Boolean).sort())], [channels]);
   const filtered = useMemo(() => {
     let list = channels;
