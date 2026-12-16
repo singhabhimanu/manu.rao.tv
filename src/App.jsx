@@ -90,6 +90,15 @@ export default function App() {
   const toggleFavorite = key => setFavorites(prev => prev.includes(key) ? prev.filter(x=>x!==key) : [...prev,key]);
   const featured = channels.find(c => /news|world|bbc|cnn/i.test(c.name)) || channels[0] || demo[0];
   const displayList = filtered.slice(0, 120);
+  const shelves = showFavorites || query.trim() || activeTab !== 'For you'
+    ? [{ title: showFavorites ? 'My list' : query.trim() ? 'Search results' : activeTab, items: displayList }]
+    : [
+        { title: 'Popular on MANU.RAO.TV', items: channels.slice(0, 24) },
+        { title: 'News from around the world', items: channels.filter(c => categoryOf(c) === 'News').slice(0, 24) },
+        { title: 'Live sports', items: channels.filter(c => categoryOf(c) === 'Sports').slice(0, 24) },
+        { title: 'Movies & entertainment', items: channels.filter(c => ['Movies', 'Entertainment'].includes(categoryOf(c))).slice(0, 24) },
+        { title: 'Music & more', items: channels.filter(c => ['Music', 'Kids'].includes(categoryOf(c))).slice(0, 24) }
+      ].filter(shelf => shelf.items.length);
 
   return <div className="app-shell">
     <header className="topbar"><a className="brand" href="#"><span className="brand-icon"><Radio size={20}/></span>MANU.RAO.TV</a>
@@ -116,9 +125,11 @@ export default function App() {
         </div>
         {loading ? <div className="loading-state"><LoaderCircle className="spin"/><span>Finding your channels...</span></div> :
           loadError && channels.length===0 ? <div className="empty-state"><AlertCircle/><h3>We hit a little pause.</h3><p>{loadError}</p><button className="secondary-btn" onClick={()=>location.reload()}>Try again</button></div> :
-          displayList.length ? <div className="channel-grid">{displayList.map((channel,i)=><ChannelCard key={channel.key} channel={channel} index={i} onPlay={setActiveChannel} favorite={favorites.includes(channel.key)} onFavorite={toggleFavorite}/>)}</div> :
+          shelves.length ? shelves.map(shelf => <div className="shelf" key={shelf.title}>
+            <div className="shelf-title"><h3>{shelf.title}</h3><span>Explore all <ChevronRight size={15}/></span></div>
+            <div className="channel-grid">{shelf.items.map((channel,i)=><ChannelCard key={channel.key} channel={channel} index={i} onPlay={setActiveChannel} favorite={favorites.includes(channel.key)} onFavorite={toggleFavorite}/>)}</div>
+          </div>) :
           <div className="empty-state"><Compass/><h3>Nothing on this frequency.</h3><p>Try another search or explore a different category.</p><button className="secondary-btn" onClick={()=>{setQuery('');setCountry('All countries');setShowFavorites(false);setActiveTab('For you');}}>Clear filters</button></div>}
-        {filtered.length>displayList.length && <p className="results-note">Showing 120 of {filtered.length.toLocaleString()} channels. Use search to narrow it down.</p>}
       </section>
     </main>
     <footer><a className="brand footer-brand" href="#"><span className="brand-icon"><Radio size={18}/></span>MANU.RAO.TV</a><span>Made for the curious. Streaming links provided by public playlists.</span><span>© {new Date().getFullYear()} STREAMLY</span></footer>
