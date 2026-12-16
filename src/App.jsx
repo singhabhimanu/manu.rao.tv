@@ -56,7 +56,7 @@ export default function App() {
   const [activeChannel, setActiveChannel] = useState(null);
   const [favorites, setFavorites] = useState(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem('streamly-favorites') || '[]');
+      const saved = JSON.parse(localStorage.getItem('manu-rao-tv-favorites') || '[]');
       return Array.isArray(saved) ? saved : [];
     } catch {
       return [];
@@ -76,7 +76,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    try { localStorage.setItem('streamly-favorites', JSON.stringify(favorites)); } catch { /* storage may be unavailable */ }
+    try { localStorage.setItem('manu-rao-tv-favorites', JSON.stringify(favorites)); } catch { /* storage may be unavailable */ }
   }, [favorites]);
   const countries = useMemo(() => ['All countries', ...new Set(channels.map(c=>c.country).filter(Boolean).sort())], [channels]);
   const filtered = useMemo(() => {
@@ -92,7 +92,7 @@ export default function App() {
   const displayList = filtered.slice(0, 120);
 
   return <div className="app-shell">
-    <header className="topbar"><a className="brand" href="#"><span className="brand-icon"><Radio size={20}/></span>streamly<span className="brand-period">.</span></a>
+    <header className="topbar"><a className="brand" href="#"><span className="brand-icon"><Radio size={20}/></span>MANU.RAO.TV</a>
       <nav className="main-nav">{tabs.map(tab=><button key={tab} className={activeTab===tab?'selected':''} onClick={()=>{setActiveTab(tab);setShowFavorites(false);}}>{tab}</button>)}</nav>
       <div className="top-actions"><label className="search-box"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search channels..."/>{query && <button onClick={()=>setQuery('')}><X size={14}/></button>}</label>
         <button className={'profile-btn ' + (showFavorites?'profile-active':'')} title="My list" onClick={()=>setShowFavorites(v=>!v)}><Heart size={18}/></button></div>
@@ -121,7 +121,7 @@ export default function App() {
         {filtered.length>displayList.length && <p className="results-note">Showing 120 of {filtered.length.toLocaleString()} channels. Use search to narrow it down.</p>}
       </section>
     </main>
-    <footer><a className="brand footer-brand" href="#"><span className="brand-icon"><Radio size={18}/></span>streamly<span className="brand-period">.</span></a><span>Made for the curious. Streaming links provided by public playlists.</span><span>© {new Date().getFullYear()} STREAMLY</span></footer>
+    <footer><a className="brand footer-brand" href="#"><span className="brand-icon"><Radio size={18}/></span>MANU.RAO.TV</a><span>Made for the curious. Streaming links provided by public playlists.</span><span>© {new Date().getFullYear()} STREAMLY</span></footer>
     <Player channel={activeChannel} onClose={()=>setActiveChannel(null)}/>
   </div>;
 }
