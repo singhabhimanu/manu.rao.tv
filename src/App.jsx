@@ -110,9 +110,9 @@ export default function App() {
     <main>
       <section className="hero">
         <div className="hero-art"><div className="hero-orb orb-one"/><div className="hero-orb orb-two"/><div className="hero-grid"/></div>
-        <div className="hero-copy"><div className="eyebrow"><span className="live-dot"/> YOUR WORLD. LIVE.</div>
-          <h1>Stories worth<br/><em>staying up for.</em></h1>
-          <p>Discover live television from around the world. One place, endless perspectives.</p>
+        <div className="hero-copy"><div className="eyebrow hero-series"><span className="series-n">N</span> SERIES</div>
+          <h1>Stories worth<br/>staying up for.</h1>
+          <p>Binge-worthy stories. Anytime. Anywhere.</p>
           <div className="hero-actions"><button className="primary-btn" onClick={()=>setActiveChannel(featured)}><Play size={17} fill="currentColor"/> Play</button><button className="hero-list-btn" onClick={()=>toggleFavorite(featured.key)}><span>＋</span> My List</button></div>
         </div>
         <div className="hero-feature"><div className="feature-frame"><div className="feature-rings"/><div className="feature-center">{featured.logo ? <img className="feature-logo" src={featured.logo} alt=""/> : <Radio size={42}/>}<span className="feature-title">{featured.name || 'LIVE TV'}</span><small>{featured.group || 'FEATURED CHANNEL'}</small></div><div className="feature-label"><i/> NOW STREAMING <span>·</span> LIVE</div></div></div>
