@@ -52,7 +52,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [query, setQuery] = useState('');
-  const [activeTab, setActiveTab] = useState('For you');
+  const [activeTab, setActiveTab] = useState('Home');
   const [activeChannel, setActiveChannel] = useState(null);
   const [favorites, setFavorites] = useState(() => {
     try {
